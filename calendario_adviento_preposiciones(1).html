@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calendario de Adviento: sustantivos y preposiciones en alemán · ESMAS-ES⁺</title>
+<style>
+  :root{
+    --bg:#1d2b2a; --bg2:#243634; --paper:#fbf6ec; --ink:#2b2622;
+    --red:#b3392f; --red-d:#8e2b23; --gold:#d9a640; --green:#3f7d5c;
+    --muted:#7c7367; --door:#efe4cf; --door-edge:#d8c6a4;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+       background:radial-gradient(ellipse at top,var(--bg2),var(--bg) 70%);color:var(--paper);min-height:100vh}
+  #snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+  .wrap{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:32px 20px 48px}
+  header{text-align:center;margin-bottom:26px}
+  .kicker{letter-spacing:.18em;text-transform:uppercase;font-size:.75rem;color:var(--gold)}
+  h1{font-family:Georgia,"Times New Roman",serif;font-weight:normal;font-size:clamp(1.8rem,4.5vw,2.8rem);margin:.3em 0 .2em}
+  h1 em{color:var(--gold);font-style:italic}
+  .intro{max-width:640px;margin:0 auto;color:#d9d2c3;line-height:1.55;font-size:.98rem}
+  .bar{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin:18px 0 26px;font-size:.88rem;color:#cfc6b4}
+  .bar b{color:var(--paper)}
+  .grid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+  @media(max-width:720px){.grid{grid-template-columns:repeat(4,1fr)}}
+  @media(max-width:440px){.grid{grid-template-columns:repeat(3,1fr)}}
+  .door{position:relative;aspect-ratio:1/1.08;border:none;border-radius:10px;cursor:pointer;
+        background:var(--door);color:var(--ink);font-family:Georgia,serif;
+        box-shadow:inset 0 0 0 2px var(--door-edge),0 4px 10px rgba(0,0,0,.35);
+        transition:transform .15s,box-shadow .15s;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px}
+  .door:hover:not(.locked){transform:translateY(-3px) rotate(-1deg)}
+  .door:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+  .door .num{font-size:clamp(1.5rem,4vw,2.2rem);line-height:1}
+  .door .tag{font-family:inherit;font-size:.72rem;margin-top:6px;color:var(--muted);text-align:center}
+  .door.d24{background:var(--red);color:var(--paper);box-shadow:inset 0 0 0 2px var(--gold),0 4px 10px rgba(0,0,0,.35)}
+  .door.d24 .tag{color:#f3d9a8}
+  .door.locked{cursor:not-allowed;opacity:.55}
+  .door.locked::after{content:"🔒";position:absolute;top:6px;right:8px;font-size:.8rem}
+  .door.opened{background:#fff;box-shadow:inset 0 0 0 2px var(--green),0 4px 10px rgba(0,0,0,.35)}
+  .door.opened .num{font-size:1rem;color:var(--muted)}
+  .door.opened .tag{font-family:"Segoe UI",system-ui,sans-serif;font-size:.8rem;color:var(--ink);font-weight:600}
+  .door.opened.ok::before{content:"★";position:absolute;top:5px;left:8px;color:var(--gold);font-size:.9rem}
+
+  /* modal */
+  .overlay{position:fixed;inset:0;background:rgba(10,16,15,.72);display:none;align-items:center;justify-content:center;z-index:10;padding:16px}
+  .overlay.show{display:flex}
+  .card{background:var(--paper);color:var(--ink);border-radius:14px;max-width:560px;width:100%;padding:26px 26px 22px;
+        box-shadow:0 20px 60px rgba(0,0,0,.5);position:relative;animation:pop .25s ease-out;max-height:92vh;overflow:auto}
+  @keyframes pop{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}
+  .close{position:absolute;top:10px;right:12px;background:none;border:none;font-size:1.5rem;cursor:pointer;color:var(--muted)}
+  .day{font-size:.75rem;letter-spacing:.15em;text-transform:uppercase;color:var(--red)}
+  .phrase{font-family:Georgia,serif;font-size:clamp(1.5rem,5vw,2rem);margin:.35em 0 .5em}
+  .phrase .gap{display:inline-block;min-width:64px;border-bottom:2px dashed var(--red);text-align:center;color:var(--red)}
+  .q{font-size:.92rem;color:var(--muted);margin-bottom:10px}
+  .opts{display:flex;gap:10px;flex-wrap:wrap}
+  .opt{flex:1 1 100px;padding:12px 10px;border-radius:9px;border:2px solid var(--door-edge);background:#fff;
+       font-size:1.1rem;font-family:Georgia,serif;cursor:pointer;transition:background .15s,border-color .15s}
+  .opt:hover:not(:disabled){border-color:var(--ink)}
+  .opt.right{background:#e3f1e8;border-color:var(--green);color:var(--green)}
+  .opt.wrong{background:#f8e3e0;border-color:var(--red);color:var(--red);text-decoration:line-through}
+  .opt:disabled{cursor:default}
+  .feedback{min-height:1.4em;margin:10px 0 0;font-size:.92rem}
+  .reveal{display:none;margin-top:16px;border-top:1px solid var(--door-edge);padding-top:16px;animation:pop .25s}
+  .reveal.show{display:block}
+  .rule{display:inline-block;background:var(--ink);color:var(--paper);border-radius:6px;padding:4px 10px;font-size:.95rem;margin-bottom:12px}
+  .rule .case{color:var(--gold)}
+  .ex{font-family:Georgia,serif;font-size:1.1rem;line-height:1.5;margin:0 0 4px}
+  .ex mark{background:#f6dfae;padding:0 3px;border-radius:3px}
+  .tr{color:var(--muted);font-style:italic;margin:0 0 12px;line-height:1.45}
+  .note{background:#f1e8d6;border-left:4px solid var(--gold);padding:10px 12px;border-radius:0 8px 8px 0;font-size:.9rem;line-height:1.5}
+  .note b{color:var(--red-d)}
+  footer{margin-top:34px;text-align:center;font-size:.8rem;color:#a99f8d;line-height:1.6}
+  footer a{color:var(--gold)}
+  .reset{background:none;border:1px solid #5c6d6a;color:#cfc6b4;border-radius:6px;padding:4px 10px;cursor:pointer;font-size:.78rem}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<div class="wrap">
+  <header>
+    <div class="kicker">ESMAS-ES⁺ · Multimedia</div>
+    <h1>Calendario de Adviento <em>con preposiciones</em></h1>
+    <p class="intro">En alemán, muchos sustantivos exigen una preposición fija. Es lo que en lingüística llamamos <b>valencia</b>: la capacidad de una palabra para abrir huecos que deben llenarse con complementos de una forma determinada. No es algo exclusivo de los verbos: también los sustantivos y los adjetivos tienen valencia. Y la preposición que exigen no siempre coincide con la del español.<br>Abre una ventana cada día, adivina la preposición (y el caso) y descubre un ejemplo navideño.</p>
+  </header>
+
+  <div class="bar">
+    <span>Ventanas abiertas: <b id="cOpen">0</b>/24</span>
+    <span>Aciertos a la primera: <b id="cOk">0</b></span>
+    <button class="reset" id="reset" type="button">Reiniciar</button>
+  </div>
+
+  <div class="grid" id="grid" role="list"></div>
+
+  <footer>
+    Contenido elaborado por Iván Arias-Arias para el proyecto ESMAS-ES⁺ (PID2022-137170OB-I00).<br>
+    <span id="modeInfo"></span>
+  </footer>
+</div>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="mPhrase">
+  <div class="card">
+    <button class="close" id="close" aria-label="Cerrar">×</button>
+    <div class="day" id="mDay"></div>
+    <div class="phrase" id="mPhrase"></div>
+    <div id="step"></div>
+    <div class="feedback" id="fb" aria-live="polite"></div>
+    <div class="reveal" id="reveal"></div>
+  </div>
+</div>
+
+<script>
+/* ===== DATOS: un sustantivo por día =====
+   p = preposición correcta · c = caso · o = distractores
+   ex = ejemplo (la parte entre [ ] se resalta) · es = traducción · n = nota contrastiva */
+const DATA = [
+ {d:1, a:"die", w:"Vorfreude", p:"auf", c:"Akk", o:["für","über"],
+  ex:"Die [Vorfreude auf Weihnachten] ist oft das Schönste.", es:"La ilusión por la Navidad suele ser lo más bonito.",
+  n:"<i>Vorfreude</i> no tiene un equivalente exacto en español: es la alegría <b>anticipada</b>. De ahí que hablemos de «ilusión por» o «ganas de»."},
+ {d:2, a:"die", w:"Lust", p:"auf", c:"Akk", o:["nach","für"],
+  ex:"Bei dieser Kälte habe ich richtig [Lust auf eine heiße Schokolade].", es:"Con este frío me apetece muchísimo un chocolate caliente.",
+  n:"Donde el alemán usa un sustantivo con <b>auf</b>, el español suele preferir un verbo: «me apetece», «tengo ganas de»."},
+ {d:3, a:"der", w:"Duft", p:"nach", c:"Dat", o:["auf","über"],
+  ex:"In der ganzen Wohnung hängt ein [Duft nach Zimt und Orangen].", es:"Toda la casa huele a canela y naranja.",
+  n:"Español <b>«olor a»</b> ↔ alemán <b>«Duft nach»</b>. Con <i>nach</i> se expresa a qué huele o sabe algo: <i>Es riecht nach Schnee</i> («huele a nieve»)."},
+ {d:4, a:"die", w:"Erinnerung", p:"an", c:"Akk", o:["von","über"],
+  ex:"Die [Erinnerung an das Weihnachtsfest meiner Kindheit] macht mich glücklich.", es:"El recuerdo de las Navidades de mi infancia me hace feliz.",
+  n:"«Recuerdo <b>de</b>» pero <i>Erinnerung <b>an</b></i>. La misma preposición aparece en el verbo: <i>sich an etwas erinnern</i>."},
+ {d:5, a:"der", w:"Brief", p:"an", c:"Akk", o:["zu","auf"],
+  ex:"Die Kinder schreiben einen [Brief ans Christkind].", es:"Los niños escriben una carta al Niño Jesús.",
+  n:"<i>ans</i> = <i>an das</i>. En muchas zonas de habla alemana los regalos los trae el <i>Christkind</i>; en España, los Reyes Magos."},
+ {d:6, a:"der", w:"Glaube", p:"an", c:"Akk", o:["in","auf"],
+  ex:"Der [Glaube an den Nikolaus] hält bei vielen Kindern lange an.", es:"La creencia en San Nicolás dura mucho tiempo en muchos niños.",
+  n:"El 6 de diciembre es <i>Nikolaustag</i>. Ojo: «creer <b>en</b>» ≠ <i>glauben <b>in</b></i>; lo correcto es <i>glauben <b>an</b> + Akk.</i>"},
+ {d:7, a:"die", w:"Suche", p:"nach", c:"Dat", o:["für","um"],
+  ex:"Die [Suche nach dem perfekten Geschenk] beginnt jedes Jahr zu spät.", es:"La búsqueda del regalo perfecto empieza cada año demasiado tarde.",
+  n:"Un error típico es calcar el inglés <i>search for</i> → *<i>Suche für</i>. En alemán se dice <i>suchen <b>nach</b></i>."},
+ {d:8, a:"die", w:"Angst", p:"vor", c:"Dat", o:["für","von"],
+  ex:"Viele haben [Angst vor dem Weihnachtsstress].", es:"Muchos tienen miedo al estrés navideño.",
+  n:"«Miedo <b>a</b>» ↔ <i>Angst <b>vor</b></i>. Con <i>vor</i> se expresa aquello que se teme; <i>Angst um</i> + Akk. es «temer por» alguien."},
+ {d:9, a:"die", w:"Einladung", p:"zu", c:"Dat", o:["über","vor"],
+  ex:"Danke für die [Einladung zum Weihnachtsessen]!", es:"¡Gracias por la invitación a la cena de Navidad!",
+  n:"<i>zum</i> = <i>zu dem</i>. Aquí el español y el alemán coinciden bastante: «invitación <b>a</b>» ↔ <i>Einladung <b>zu</b></i>."},
+ {d:10, a:"das", w:"Interesse", p:"an", c:"Dat", o:["auf","über"],
+  ex:"Das [Interesse an alten Weihnachtsbräuchen] wächst.", es:"Crece el interés por las antiguas tradiciones navideñas.",
+  n:"Sustantivo y verbo no comparten preposición: <i>Interesse <b>an</b> + Dat.</i>, pero <i>sich interessieren <b>für</b> + Akk.</i>"},
+ {d:11, a:"die", w:"Teilnahme", p:"an", c:"Dat", o:["in","bei"],
+  ex:"Die [Teilnahme am Krippenspiel] ist freiwillig.", es:"La participación en la representación del belén es voluntaria.",
+  n:"«Participar <b>en</b>» invita a decir *<i>in</i>, pero lo correcto es <i>teilnehmen / Teilnahme <b>an</b> + Dat.</i>"},
+ {d:12, a:"die", w:"Sehnsucht", p:"nach", c:"Dat", o:["auf","für"],
+  ex:"Im Dezember wächst die [Sehnsucht nach Licht].", es:"En diciembre crece el anhelo de luz.",
+  n:"<i>Sehnsucht</i> se acerca a la <i>morriña</i> o la <i>saudade</i>: echar de menos algo que está lejos, con <b>nach</b>."},
+ {d:13, a:"die", w:"Hoffnung", p:"auf", c:"Akk", o:["nach","über"],
+  ex:"Die [Hoffnung auf weiße Weihnachten] ist jedes Jahr groß.", es:"Cada año hay grandes esperanzas de unas Navidades blancas.",
+  n:"<i>Weihnachten</i> se usa a menudo en plural: <i>Frohe Weihnachten!</i>, <i>weiße Weihnachten</i>."},
+ {d:14, a:"der", w:"Ärger", p:"über", c:"Akk", o:["auf","von"],
+  ex:"Der [Ärger über verspätete Pakete] ist verständlich.", es:"El enfado por los paquetes que llegan tarde es comprensible.",
+  n:"<i>Ärger über</i> + Akk. es el enfado por algo; enfadarse con alguien sería <i>sich über jemanden ärgern</i> o <i>wütend auf jemanden sein</i>."},
+ {d:15, a:"die", w:"Sorge", p:"um", c:"Akk", o:["nach","an"],
+  ex:"Die [Sorge um das perfekte Fest] raubt manchen den Schlaf.", es:"La preocupación por una fiesta perfecta le quita el sueño a más de uno.",
+  n:"<i>um</i> siempre rige acusativo. Compara <i>sich Sorgen machen <b>um</b></i> («preocuparse por») con <i>sorgen <b>für</b></i> («encargarse de»)."},
+ {d:16, a:"die", w:"Liebe", p:"zu", c:"Dat", o:["an","auf"],
+  ex:"Die [Liebe zur Familie] steht an Weihnachten im Mittelpunkt.", es:"El amor a la familia es lo más importante en Navidad.",
+  n:"<i>zur</i> = <i>zu der</i>. También existe <i>Liebe für</i>, pero <i>Liebe <b>zu</b></i> es la combinación más frecuente."},
+ {d:17, a:"die", w:"Neugier", p:"auf", c:"Akk", o:["nach","an"],
+  ex:"Die [Neugier auf die Geschenke] ist kaum auszuhalten.", es:"La curiosidad por los regalos es casi insoportable.",
+  n:"<i>neugierig <b>auf</b></i>: curiosidad por algo que todavía está por llegar. Como en <i>Vorfreude auf</i>, <b>auf</b> mira hacia el futuro."},
+ {d:18, a:"der", w:"Wunsch", p:"nach", c:"Dat", o:["auf","über"],
+  ex:"Nach dem Trubel wächst der [Wunsch nach Ruhe].", es:"Después del ajetreo crece el deseo de tranquilidad.",
+  n:"La palabra <i>Wunsch</i> se esconde también en el <i>Wunschzettel</i>, la lista de deseos que se escribe en Navidad."},
+ {d:19, a:"die", w:"Bitte", p:"um", c:"Akk", o:["nach","für"],
+  ex:"Auf dem Wunschzettel steht nur eine [Bitte um mehr Zeit].", es:"En la lista de deseos solo hay una petición: más tiempo.",
+  n:"No hay que confundir <i>bitten <b>um</b></i> («pedir algo») con <i>fragen <b>nach</b></i> («preguntar por algo»)."},
+ {d:20, a:"die", w:"Dankbarkeit", p:"für", c:"Akk", o:["über","an"],
+  ex:"Wir spüren große [Dankbarkeit für die gemeinsame Zeit].", es:"Sentimos una gran gratitud por el tiempo que pasamos juntos.",
+  n:"Aquí coinciden los dos idiomas: «gratitud <b>por</b>» ↔ <i>Dankbarkeit <b>für</b></i>. <i>für</i> siempre rige acusativo."},
+ {d:21, a:"der", w:"Stolz", p:"auf", c:"Akk", o:["über","von"],
+  ex:"Der [Stolz auf das selbstgebackene Lebkuchenhaus] war riesig.", es:"El orgullo por la casita de jengibre hecha en casa era enorme.",
+  n:"«Orgullo <b>de</b>» puede llevar a pensar en *<i>von</i>. En alemán: <i>stolz <b>auf</b></i> + Akk."},
+ {d:22, a:"der", w:"Abschied", p:"von", c:"Dat", o:["aus","an"],
+  ex:"Bald kommt der [Abschied vom alten Jahr].", es:"Pronto llega la despedida del año viejo.",
+  n:"<i>vom</i> = <i>von dem</i>. Igual que el verbo: <i>sich <b>von</b> jemandem verabschieden</i>."},
+ {d:23, a:"die", w:"Freude", p:"über", c:"Akk", o:["nach","von"],
+  ex:"Die [Freude über das Wiedersehen] war groß.", es:"La alegría por el reencuentro fue enorme.",
+  n:"Compara: <i>Freude <b>über</b></i> (alegría por algo que ya ha ocurrido o está ocurriendo) y <i>Vorfreude <b>auf</b></i> (por algo que va a pasar). ¡Una preposición distinta para cada dirección en el tiempo!"},
+ {d:24, a:"das", w:"Warten", p:"auf", c:"Akk", o:["für","nach"],
+  ex:"Das [Warten aufs Christkind] ist fast vorbei.", es:"La espera del Niño Jesús casi ha terminado.",
+  n:"<i>warten <b>auf</b></i> = «esperar <b>a</b>», nunca *<i>warten für</i> (calco del inglés <i>wait for</i>). Frohe Weihnachten!"}
+];
+const TWO_WAY = ["an","auf","über","vor","in","unter","neben","hinter","zwischen"];
+const ORDER = [13,6,21,2,17,9,24,4,11,19,1,15,8,22,3,12,20,7,16,23,5,10,18,14];
+const KEY = "esmas_adviento_v1";
+
+/* ===== Fecha: en diciembre (días 1-24) solo se abren las ventanas hasta hoy.
+   Fuera de ese periodo, todo abierto. Añade ?todo a la URL para revisar. ===== */
+const now = new Date();
+const preview = /[?&]todo\b/.test(location.search);
+const advent = now.getMonth()===11 && now.getDate()<=24;
+const unlockedUpTo = (preview || !advent) ? 24 : now.getDate();
+document.getElementById("modeInfo").textContent =
+  preview ? "Modo revisión: todas las ventanas abiertas." :
+  advent ? "Cada día se desbloquea una ventana nueva." : "";
+
+/* ===== Estado (localStorage, con protección) ===== */
+let state = {};
+try{ state = JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e){ state = {}; }
+const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} };
+
+const grid = document.getElementById("grid");
+function render(){
+  grid.innerHTML = "";
+  ORDER.forEach(d=>{
+    const it = DATA[d-1], st = state[d];
+    const b = document.createElement("button");
+    b.type="button"; b.setAttribute("role","listitem");
+    b.className = "door" + (d===24?" d24":"") + (d>unlockedUpTo?" locked":"") + (st?" opened":"") + (st&&st.ok?" ok":"");
+    b.innerHTML = st ? `<span class="num">${d}</span><span class="tag">${it.w} ${it.p}</span>`
+                     : `<span class="num">${d}</span>${d===24?'<span class="tag">Heiligabend</span>':""}`;
+    b.setAttribute("aria-label", d>unlockedUpTo ? `Día ${d}, todavía cerrado` : `Abrir el día ${d}`);
+    b.onclick = () => { if(d<=unlockedUpTo) openDay(d); else shake(b); };
+    grid.appendChild(b);
+  });
+  const vals = Object.values(state);
+  document.getElementById("cOpen").textContent = vals.length;
+  document.getElementById("cOk").textContent = vals.filter(v=>v.ok).length;
+}
+function shake(el){ el.animate([{transform:"translateX(0)"},{transform:"translateX(-5px)"},{transform:"translateX(5px)"},{transform:"translateX(0)"}],{duration:250}); }
+
+/* ===== Modal ===== */
+const ov = document.getElementById("overlay"), step = document.getElementById("step"),
+      fb = document.getElementById("fb"), rv = document.getElementById("reveal"),
+      ph = document.getElementById("mPhrase");
+let cur, firstTry;
+
+function shuffle(a){ return a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]); }
+
+function openDay(d){
+  cur = DATA[d-1]; firstTry = true;
+  document.getElementById("mDay").textContent = `${d} de diciembre`;
+  fb.textContent=""; rv.className="reveal"; rv.innerHTML="";
+  if(state[d]){ ph.innerHTML = `${cur.a} ${cur.w} <b>${cur.p}</b>`; step.innerHTML=""; showReveal(); }
+  else{
+    ph.innerHTML = `${cur.a} ${cur.w} <span class="gap">?</span>`;
+    askPrep();
+  }
+  ov.classList.add("show");
+  document.getElementById("close").focus();
+}
+
+function buttons(q, opts, correct, onRight){
+  step.innerHTML = `<div class="q">${q}</div><div class="opts"></div>`;
+  const box = step.querySelector(".opts");
+  opts.forEach(o=>{
+    const b=document.createElement("button"); b.type="button"; b.className="opt"; b.textContent=o;
+    b.onclick=()=>{
+      if(o===correct){
+        b.classList.add("right"); box.querySelectorAll(".opt").forEach(x=>x.disabled=true);
+        setTimeout(onRight, 550);
+      }else{
+        b.classList.add("wrong"); b.disabled=true; firstTry=false;
+        fb.textContent="Casi… prueba otra vez.";
+      }
+    };
+    box.appendChild(b);
+  });
+}
+
+function askPrep(){
+  buttons("¿Qué preposición acompaña a este sustantivo?", shuffle([cur.p, ...cur.o]), cur.p, ()=>{
+    ph.innerHTML = `${cur.a} ${cur.w} <b>${cur.p}</b>`;
+    if(TWO_WAY.includes(cur.p)){
+      fb.textContent = `¡Bien! «${cur.p}» puede regir acusativo o dativo…`;
+      buttons(`¿Qué caso rige «${cur.p}» con <i>${cur.w}</i>?`, ["Akkusativ","Dativ"], cur.c==="Akk"?"Akkusativ":"Dativ", finish);
+    } else {
+      fb.textContent = `¡Correcto! «${cur.p}» siempre rige ${cur.c==="Akk"?"acusativo":"dativo"}.`;
+      setTimeout(finish, 400);
+    }
+  });
+}
+
+function finish(){
+  state[cur.d] = {ok:firstTry}; save(); render();
+  step.innerHTML=""; fb.textContent = firstTry ? "★ ¡A la primera!" : "¡Conseguido!";
+  showReveal();
+}
+
+function showReveal(){
+  const ex = cur.ex.replace(/\[(.+?)\]/, "<mark>$1</mark>");
+  rv.innerHTML = `
+    <div class="rule">${cur.w} + <b>${cur.p}</b> + <span class="case">${cur.c==="Akk"?"Akkusativ":"Dativ"}</span></div>
+    <p class="ex" lang="de">${ex}</p>
+    <p class="tr">${cur.es}</p>
+    <div class="note">${cur.n}</div>`;
+  rv.className="reveal show";
+}
+
+function closeModal(){ ov.classList.remove("show"); }
+document.getElementById("close").onclick = closeModal;
+ov.addEventListener("click", e=>{ if(e.target===ov) closeModal(); });
+document.addEventListener("keydown", e=>{ if(e.key==="Escape") closeModal(); });
+document.getElementById("reset").onclick = ()=>{ if(Object.keys(state).length){ state={}; save(); render(); } };
+render();
+
+/* ===== Nieve suave ===== */
+(function(){
+  const c=document.getElementById("snow"), x=c.getContext("2d");
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  let W,H,f=[];
+  const size=()=>{W=c.width=innerWidth;H=c.height=innerHeight;};
+  size(); addEventListener("resize",size);
+  for(let i=0;i<70;i++) f.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2+.6,s:Math.random()*.6+.25,w:Math.random()*Math.PI*2});
+  (function tick(){
+    x.clearRect(0,0,W,H); x.fillStyle="rgba(255,255,255,.7)";
+    f.forEach(p=>{p.y+=p.s;p.w+=.01;p.x+=Math.sin(p.w)*.3;if(p.y>H){p.y=-4;p.x=Math.random()*W;}
+      x.beginPath();x.arc(p.x,p.y,p.r,0,Math.PI*2);x.fill();});
+    requestAnimationFrame(tick);
+  })();
+})();
+</script>
+</body>
+</html>
